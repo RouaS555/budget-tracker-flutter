@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import '../models/transaction.dart';
 import '../models/categorie.dart';
+import '../widgets/carte_solde.dart';
+import '../widgets/ligne_transaction.dart';
 import 'ecran_formulaire_transaction.dart';
 import 'ecran_transactions.dart';
 import 'ecran_categories.dart';
@@ -14,7 +16,6 @@ class EcranAccueil extends StatefulWidget {
 }
 
 class _EcranAccueilState extends State<EcranAccueil> {
-
   List<Transaction> transactions = [];
 
   // Catégories prédéfinies
@@ -134,8 +135,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
       MaterialPageRoute(
         builder: (context) => EcranTransactions(
           transactions: transactions,
-             categories: categories,
-),
+          categories: categories,
+        ),
       ),
     );
 
@@ -180,7 +181,6 @@ class _EcranAccueilState extends State<EcranAccueil> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             const Text(
               'Bonjour !',
               style: TextStyle(
@@ -198,36 +198,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
             const SizedBox(height: 20),
 
             // Carte du solde
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF78B6E8),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'SOLDE TOTAL',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    '${soldeTotal.toStringAsFixed(2)} DT',
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  Text(
-                    '${DateTime.now().month}/${DateTime.now().year}',
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
-            ),
+            CarteSolde(solde: soldeTotal),
 
             const SizedBox(height: 15),
 
@@ -318,24 +289,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
                       itemBuilder: (context, index) {
                         Transaction transaction = transactions[index];
 
-                        return Card(
-                          color: Colors.white,
-                          child: ListTile(
-                            leading: Icon(
-                              transaction.categorie.icone,
-                              color: transaction.categorie.couleur,
-                            ),
-                            title: Text(transaction.titre),
-                            subtitle: Text(transaction.categorie.nom),
-                            trailing: Text(
-                              '${transaction.type == 'Revenu' ? '+' : '-'}${transaction.montant.toStringAsFixed(2)} DT',
-                              style: TextStyle(
-                                color: transaction.type == 'Revenu'
-                                    ? Colors.green
-                                    : Colors.redAccent,
-                              ),
-                            ),
-                          ),
+                        return LigneTransaction(
+                          transaction: transaction,
                         );
                       },
                     ),

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/transaction.dart';
 import '../models/categorie.dart';
+import '../widgets/fiche_transaction.dart';
 import 'ecran_formulaire_transaction.dart';
 
 class EcranTransactions extends StatefulWidget {
@@ -101,38 +102,8 @@ class _EcranTransactionsState extends State<EcranTransactions> {
         ),
       ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                transaction.titre,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 15),
-              Text(
-                'Montant : ${transaction.montant.toStringAsFixed(2)} DT',
-              ),
-              Text('Type : ${transaction.type}'),
-              Text('Catégorie : ${transaction.categorie.nom}'),
-              Text(
-                'Date : ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
-              ),
-              Text('Note : ${transaction.note ?? "Aucune note"}'),
-              Text(
-                'Récurrente : ${transaction.recurrente ? "Oui" : "Non"}',
-              ),
-              Text(
-                'Importante : ${transaction.estImportante ? "Oui" : "Non"}',
-              ),
-              const SizedBox(height: 15),
-            ],
-          ),
+        return FicheTransaction(
+          transaction: transaction,
         );
       },
     );
