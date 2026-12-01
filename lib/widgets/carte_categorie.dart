@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../models/categorie.dart';
 import 'barre_progression_budget.dart';
