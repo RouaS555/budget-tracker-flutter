@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+
 import '../models/transaction.dart';
 import '../models/categorie.dart';
 import '../widgets/carte_solde.dart';
@@ -86,7 +87,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
         transaction.date.year == maintenant.year;
   }
 
-  // Calculer le total des revenus du mois actuel
+  // Calculer le total des revenus
   double get totalRevenus {
     double total = 0;
 
@@ -100,7 +101,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
     return total;
   }
 
-  // Calculer le total des dépenses du mois actuel
+  // Calculer le total des dépenses
   double get totalDepenses {
     double total = 0;
 
@@ -114,7 +115,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
     return total;
   }
 
-  // Calculer le solde du mois actuel
+  // Calculer le solde
   double get soldeTotal {
     return totalRevenus - totalDepenses;
   }
@@ -154,8 +155,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
   }
 
   // Ouvrir les catégories
-  void ouvrirCategories() {
-    Navigator.push(
+  Future<void> ouvrirCategories() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => EcranCategories(
@@ -164,6 +165,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
         ),
       ),
     );
+
+    setState(() {});
   }
 
   @override
