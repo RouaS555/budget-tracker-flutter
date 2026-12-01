@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/transaction.dart';
 import '../models/categorie.dart';
 import '../widgets/fiche_transaction.dart';
+import '../widgets/barre_filtres.dart';
 import 'ecran_formulaire_transaction.dart';
 
 class EcranTransactions extends StatefulWidget {
@@ -22,6 +23,7 @@ class EcranTransactions extends StatefulWidget {
 class _EcranTransactionsState extends State<EcranTransactions> {
   String recherche = '';
   String filtreSelectionne = 'Tout';
+  String? categorieSelectionnee;
 
   // Modifier une transaction
   Future<void> modifierTransaction(Transaction transaction) async {
@@ -123,7 +125,13 @@ class _EcranTransactionsState extends State<EcranTransactions> {
           (filtreSelectionne == 'Importantes' &&
               transaction.estImportante);
 
-      return correspondRecherche && correspondFiltre;
+      bool correspondCategorie =
+          categorieSelectionnee == null ||
+          transaction.categorie.id == categorieSelectionnee;
+
+      return correspondRecherche &&
+          correspondFiltre &&
+          correspondCategorie;
     }).toList();
 
     return Scaffold(
@@ -156,18 +164,65 @@ class _EcranTransactionsState extends State<EcranTransactions> {
             ),
           ),
 
-          // Filtres
+          // Filtres par type
+          BarreFiltres(
+            filtreSelectionne: filtreSelectionne,
+            onFiltreChange: (filtre) {
+              setState(() {
+                filtreSelectionne = filtre;
+              });
+            },
+          ),
+
+          const SizedBox(height: 10),
+
+          // Filtre par catégorie
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                buildFilterButton('Tout'),
-                const SizedBox(width: 6),
-                buildFilterButton('Revenu'),
-                const SizedBox(width: 6),
-                buildFilterButton('Dépense'),
-                const SizedBox(width: 6),
-                buildFilterButton('Importantes'),
+                const Padding(
+                  padding: EdgeInsets.only(left: 4, bottom: 6),
+                  child: Text(
+                    'Filtrer par catégorie',
+                    style: TextStyle(
+                      color: Color(0xFF355D80),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String?>(
+                      value: categorieSelectionnee,
+                      isExpanded: true,
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('Toutes les catégories'),
+                        ),
+                        ...widget.categories.map((categorie) {
+                          return DropdownMenuItem<String?>(
+                            value: categorie.id,
+                            child: Text(categorie.nom),
+                          );
+                        }),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          categorieSelectionnee = value;
+                        });
+                      },
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -274,35 +329,6 @@ class _EcranTransactionsState extends State<EcranTransactions> {
                   ),
           ),
         ],
-      ),
-    );
-  }
-
-  // Bouton de filtre
-  Widget buildFilterButton(String filtre) {
-    bool selectionne = filtreSelectionne == filtre;
-
-    return Expanded(
-      child: ElevatedButton(
-        onPressed: () {
-          setState(() {
-            filtreSelectionne = filtre;
-          });
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: selectionne
-              ? const Color(0xFF78B6E8)
-              : Colors.white,
-          foregroundColor: selectionne
-              ? Colors.white
-              : const Color(0xFF355D80),
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-        ),
-        child: Text(
-          filtre,
-          style: const TextStyle(fontSize: 11),
-        ),
       ),
     );
   }

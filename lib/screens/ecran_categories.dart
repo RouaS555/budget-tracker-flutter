@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/categorie.dart';
 import '../models/transaction.dart';
+import '../widgets/carte_categorie.dart';
 
 class EcranCategories extends StatefulWidget {
   final List<Categorie> categories;
@@ -125,118 +126,79 @@ class _EcranCategoriesState extends State<EcranCategories> {
                 double progression =
                     budget > 0 ? depenses / budget : 0;
 
-                bool budgetDepasse = depenses > budget;
+                bool budgetDepasse =
+                    budget > 0 && depenses >= budget;
 
-                return Card(
-                  color: Colors.white,
-                  margin: const EdgeInsets.only(bottom: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Nom et icône
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  categorie.couleur.withOpacity(0.15),
-                              child: Icon(
-                                categorie.icone,
-                                color: categorie.couleur,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                categorie.nom,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF355D80),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                bool budgetPresqueAtteint =
+                    budget > 0 && progression >= 0.8 && !budgetDepasse;
 
-                        const SizedBox(height: 16),
-
-                        // Dépenses et budget
-                        Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '${depenses.toStringAsFixed(2)} DT dépensés',
-                              style: const TextStyle(
-                                color: Color(0xFF355D80),
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                Text(
-                                  '${budget.toStringAsFixed(2)} DT',
-                                  style: const TextStyle(
-                                    color: Color(0xFF829DB8),
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () {
-                                    modifierBudget(categorie);
-                                  },
-                                  icon: const Icon(
-                                    Icons.edit,
-                                    size: 18,
-                                    color: Color(0xFF78B6E8),
-                                  ),
-                                  tooltip: 'Modifier le budget',
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // Barre de progression
-                        LinearProgressIndicator(
-                          value: progression.clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor:
-                              const Color(0xFFE2F0FF),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            budgetDepasse
-                                ? Colors.redAccent
-                                : const Color(0xFF78B6E8),
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        // Alerte
-                        if (budgetDepasse)
-                          const Text(
-                            'Attention ! Budget dépassé.',
-                            style: TextStyle(
-                              color: Colors.redAccent,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          )
-                        else
-                          Text(
-                            'Reste : ${(budget - depenses).toStringAsFixed(2)} DT',
-                            style: const TextStyle(
-                              color: Color(0xFF829DB8),
-                            ),
-                          ),
-                      ],
+                return Column(
+                  children: [
+                    // Carte de catégorie avec barre de progression
+                    CarteCategorie(
+                      categorie: categorie,
+                      depenses: depenses,
                     ),
-                  ),
+
+                    // Bouton pour modifier le budget
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        onPressed: () {
+                          modifierBudget(categorie);
+                        },
+                        icon: const Icon(
+                          Icons.edit,
+                          color: Color(0xFF78B6E8),
+                        ),
+                        tooltip: 'Modifier le budget',
+                      ),
+                    ),
+
+                    // Alerte si le budget est presque atteint
+                    if (budgetPresqueAtteint)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.orange,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Attention ! 80% du budget utilisé.',
+                              style: TextStyle(
+                                color: Colors.orange,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Alerte si le budget est dépassé
+                    if (budgetDepasse)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              color: Colors.redAccent,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Attention ! Budget dépassé.',
+                              style: TextStyle(
+                                color: Colors.redAccent,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 );
               },
             ),

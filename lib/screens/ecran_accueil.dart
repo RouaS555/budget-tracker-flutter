@@ -78,12 +78,21 @@ class _EcranAccueilState extends State<EcranAccueil> {
     ),
   ];
 
-  // Calculer le total des revenus
+  // Vérifier si une transaction appartient au mois actuel
+  bool estDuMoisActuel(Transaction transaction) {
+    DateTime maintenant = DateTime.now();
+
+    return transaction.date.month == maintenant.month &&
+        transaction.date.year == maintenant.year;
+  }
+
+  // Calculer le total des revenus du mois actuel
   double get totalRevenus {
     double total = 0;
 
     for (var transaction in transactions) {
-      if (transaction.type == 'Revenu') {
+      if (transaction.type == 'Revenu' &&
+          estDuMoisActuel(transaction)) {
         total += transaction.montant;
       }
     }
@@ -91,12 +100,13 @@ class _EcranAccueilState extends State<EcranAccueil> {
     return total;
   }
 
-  // Calculer le total des dépenses
+  // Calculer le total des dépenses du mois actuel
   double get totalDepenses {
     double total = 0;
 
     for (var transaction in transactions) {
-      if (transaction.type == 'Dépense') {
+      if (transaction.type == 'Dépense' &&
+          estDuMoisActuel(transaction)) {
         total += transaction.montant;
       }
     }
@@ -104,7 +114,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
     return total;
   }
 
-  // Calculer le solde
+  // Calculer le solde du mois actuel
   double get soldeTotal {
     return totalRevenus - totalDepenses;
   }
