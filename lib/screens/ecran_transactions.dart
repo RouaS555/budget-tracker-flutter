@@ -249,7 +249,7 @@ class _EcranTransactionsState extends State<EcranTransactions> {
                           transactionsFiltrees[index];
 
                       return GestureDetector(
-                        // Simple appui : afficher les détails
+                        // Appui simple : afficher les détails
                         onTap: () {
                           afficherDetails(transaction);
                         },
@@ -261,64 +261,112 @@ class _EcranTransactionsState extends State<EcranTransactions> {
 
                         child: Card(
                           color: Colors.white,
-                          child: ListTile(
-                            leading: Icon(
-                              transaction.categorie.icone,
-                              color: transaction.categorie.couleur,
-                            ),
-                            title: Text(transaction.titre),
-                            subtitle: Text(
-                              '${transaction.categorie.nom} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
                               children: [
-                                // Bouton important
-                                IconButton(
-                                  icon: Icon(
-                                    transaction.estImportante
-                                        ? Icons.star
-                                        : Icons.star_border,
-                                    color: transaction.estImportante
-                                        ? Colors.amber
-                                        : Colors.grey,
-                                  ),
-                                  onPressed: () {
-                                    changerImportance(transaction);
-                                  },
+                                // Informations de la transaction
+                                Row(
+                                  children: [
+                                    Icon(
+                                      transaction.categorie.icone,
+                                      color:
+                                          transaction.categorie.couleur,
+                                      size: 26,
+                                    ),
+                                    const SizedBox(width: 12),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            transaction.titre,
+                                            maxLines: 1,
+                                            overflow:
+                                                TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontWeight:
+                                                  FontWeight.w600,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${transaction.categorie.nom} • ${transaction.date.day}/${transaction.date.month}/${transaction.date.year}',
+                                            maxLines: 2,
+                                            overflow:
+                                                TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.grey,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    const SizedBox(width: 8),
+
+                                    Flexible(
+                                      child: Text(
+                                        '${transaction.type == 'Revenu' ? '+' : '-'}${transaction.montant.toStringAsFixed(2)} DT',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color:
+                                              transaction.type ==
+                                                      'Revenu'
+                                                  ? Colors.green
+                                                  : Colors.redAccent,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
 
-                                // Montant
-                                Text(
-                                  '${transaction.type == 'Revenu' ? '+' : '-'}${transaction.montant.toStringAsFixed(2)} DT',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: transaction.type == 'Revenu'
-                                        ? Colors.green
-                                        : Colors.redAccent,
-                                  ),
-                                ),
+                                const Divider(),
 
-                                // Bouton modifier
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.edit_outlined,
-                                    color: Color(0xFF78B6E8),
-                                  ),
-                                  onPressed: () {
-                                    modifierTransaction(transaction);
-                                  },
-                                ),
-
-                                // Bouton supprimer
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.redAccent,
-                                  ),
-                                  onPressed: () {
-                                    supprimerTransaction(transaction);
-                                  },
+                                // Boutons d'action
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.end,
+                                  children: [
+                                    IconButton(
+                                      icon: Icon(
+                                        transaction.estImportante
+                                            ? Icons.star
+                                            : Icons.star_border,
+                                        color:
+                                            transaction.estImportante
+                                                ? Colors.amber
+                                                : Colors.grey,
+                                      ),
+                                      onPressed: () {
+                                        changerImportance(
+                                            transaction);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        color: Color(0xFF78B6E8),
+                                      ),
+                                      onPressed: () {
+                                        modifierTransaction(
+                                            transaction);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        color: Colors.redAccent,
+                                      ),
+                                      onPressed: () {
+                                        supprimerTransaction(
+                                            transaction);
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
