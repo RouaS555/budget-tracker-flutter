@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/transaction.dart';
 import '../models/categorie.dart';
@@ -120,6 +121,26 @@ class _EcranAccueilState extends State<EcranAccueil> {
     return totalRevenus - totalDepenses;
   }
 
+  // Ouvrir le site tunisien de conseils budgétaires
+  Future<void> ouvrirAide() async {
+    final Uri url = Uri.parse(
+      'https://saveet.tn/fr/guides',
+    );
+
+    final bool ouvert = await launchUrl(
+      url,
+      mode: LaunchMode.externalApplication,
+    );
+
+    if (!ouvert && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Impossible d'ouvrir le site d'aide."),
+        ),
+      );
+    }
+  }
+
   // Ouvrir le formulaire
   Future<void> ouvrirFormulaire() async {
     Transaction? nouvelleTransaction =
@@ -180,6 +201,14 @@ class _EcranAccueilState extends State<EcranAccueil> {
         actions: [
           IconButton(
             icon: const Icon(
+              Icons.help_outline,
+              color: Color(0xFF355D80),
+            ),
+            tooltip: 'Aide et conseils',
+            onPressed: ouvrirAide,
+          ),
+          IconButton(
+            icon: const Icon(
               Icons.category_outlined,
               color: Color(0xFF355D80),
             ),
@@ -194,119 +223,145 @@ class _EcranAccueilState extends State<EcranAccueil> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Bonjour !',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF355D80),
-              ),
-            ),
-
-            const Text(
-              'Voici votre aperçu financier',
-              style: TextStyle(color: Color(0xFF829DB8)),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Carte du solde
-            CarteSolde(solde: soldeTotal),
-
-            const SizedBox(height: 15),
-
-            // Revenus et dépenses
-            Row(
-              children: [
-                Expanded(
-                  child: buildSmallCard(
-                    'Revenus',
-                    '${totalRevenus.toStringAsFixed(2)} DT',
-                    Icons.trending_up,
-                    Colors.green,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: buildSmallCard(
-                    'Dépenses',
-                    '${totalDepenses.toStringAsFixed(2)} DT',
-                    Icons.trending_down,
-                    Colors.redAccent,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // Accès aux catégories
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Mes catégories',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF355D80),
-                  ),
-                ),
-                TextButton(
-                  onPressed: ouvrirCategories,
-                  child: const Text('Voir tout'),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 5),
-
-            const Text(
-              'Consultez vos budgets et vos dépenses par catégorie.',
-              style: TextStyle(color: Color(0xFF829DB8)),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Transactions récentes
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Transactions récentes',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF355D80),
-                  ),
-                ),
-                TextButton(
-                  onPressed: ouvrirHistorique,
-                  child: const Text('Voir tout'),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 10),
-
             Expanded(
-              child: transactions.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Aucune transaction pour le moment',
-                        style: TextStyle(color: Color(0xFF829DB8)),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Bonjour !',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF355D80),
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: transactions.length,
-                      itemBuilder: (context, index) {
-                        Transaction transaction = transactions[index];
-
-                        return LigneTransaction(
-                          transaction: transaction,
-                        );
-                      },
                     ),
+
+                    const Text(
+                      'Voici votre aperçu financier',
+                      style: TextStyle(
+                        color: Color(0xFF829DB8),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Illustration locale
+                    Center(
+                      child: Image.asset(
+                        'assets/images/budget_illustration.png',
+                        height: 110,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Carte du solde
+                    CarteSolde(solde: soldeTotal),
+
+                    const SizedBox(height: 15),
+
+                    // Revenus et dépenses
+                    Row(
+                      children: [
+                        Expanded(
+                          child: buildSmallCard(
+                            'Revenus',
+                            '${totalRevenus.toStringAsFixed(2)} DT',
+                            Icons.trending_up,
+                            Colors.green,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: buildSmallCard(
+                            'Dépenses',
+                            '${totalDepenses.toStringAsFixed(2)} DT',
+                            Icons.trending_down,
+                            Colors.redAccent,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Accès aux catégories
+                    Row(
+                      mainAxisAlignment:
+                          MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Mes catégories',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF355D80),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: ouvrirCategories,
+                          child: const Text('Voir tout'),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 5),
+
+                    const Text(
+                      'Consultez vos budgets et vos dépenses par catégorie.',
+                      style: TextStyle(
+                        color: Color(0xFF829DB8),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Transactions récentes
+                    Row(
+                      mainAxisAlignment:
+                          MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Transactions récentes',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF355D80),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: ouvrirHistorique,
+                          child: const Text('Voir tout'),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Liste des transactions
+                    if (transactions.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: Text(
+                            'Aucune transaction pour le moment',
+                            style: TextStyle(
+                              color: Color(0xFF829DB8),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...transactions.map(
+                        (transaction) => LigneTransaction(
+                          transaction: transaction,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -315,7 +370,10 @@ class _EcranAccueilState extends State<EcranAccueil> {
       floatingActionButton: FloatingActionButton(
         onPressed: ouvrirFormulaire,
         backgroundColor: const Color(0xFF78B6E8),
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(
+          Icons.add,
+          color: Colors.white,
+        ),
       ),
     );
   }
